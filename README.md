@@ -1,5 +1,9 @@
 # Gongzhu · 拱猪
 
+**[▶ 在线玩拱猪 · Play GongZhu](https://mingzhu2026.github.io/game-gongzhu/)** · [中文规则](BRIEF.zh-CN.md) · [English rules](BRIEF.md)
+
+v1.0.0 · Card Game Factory v0.3.0 · RUN-0004
+
 Open **index.html** in a modern browser. The single file contains the complete game, original vector artwork and synthesized audio. It makes no network requests. Use the same browser and file location with local storage enabled for saved history. Some browsers restrict storage on local files or in private browsing.
 
 ## Play

@@ -1,0 +1,27 @@
+{
+  "run_id": "RUN-0004",
+  "factory_release": "v0.3.0",
+  "factory": {
+    "repository": "MingZhu2026/card-game-factory",
+    "version": "0.3.0-dev",
+    "commit": "0e31458070a4b275d02a34720d78e963c043efe7"
+  },
+  "specification": {
+    "version": "L2 draft 1",
+    "sha256": "1b88e0882118cc77fe0f8f61816fb317b64a9b867e3de627bbbd8e30545cc9bf",
+    "commit": "0e31458070a4b275d02a34720d78e963c043efe7"
+  },
+  "release_specification": {
+    "version": "L2 draft 2",
+    "sha256": "1f90726ea66755f3b9c43ec7f2e39b7f87ed90426f50f75a1b8371f69ac558c1",
+    "commit": "96f2b8af93eca5acdaa4b83a4f2b86c9c3c82112"
+  },
+  "product": {
+    "repository": "MingZhu2026/game-gongzhu",
+    "version": "1.0.0"
+  },
+  "model": "gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "runtime_dependencies": [],
+  "assets": "Local assets pinned by product commit"
+}
