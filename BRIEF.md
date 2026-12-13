@@ -1,6 +1,6 @@
 # GongZhu (拱猪) · Chinese Hearts
 
-**L2 · Functional specification · Draft 1**
+**L2 · Functional specification · Draft 2**
 
 ## 1. Product vision and scope
 
@@ -10,6 +10,7 @@ A newcomer should understand why a trick can be worth winning or avoiding. A sea
 
 - **Access.** Support desktop and mobile browsers without an account or installation. A local copy must support full matches, computer decisions, audio, visuals and replay offline.
 - **Experience.** Provide a premium experience with animation and sound. With sound muted, players must still be able to follow the lead suit, legal plays, exposed cards, trick winners, captured scoring cards and cumulative standings. Explain how each deal score was calculated.
+- **Opponent personality.** Let opponents express delight or disappointment at meaningful public outcomes, such as a scoring swing or a deal result. Keep reactions brief, proportionate and easy to understand without sound. Preserve reduced-motion preferences, turn clarity and pace. Never give away private information.
 - **Human control.** Let the player learn the rules, review public moves and request optional intelligent suggestions with reasons for both exposure and card play. Advice never commits a decision. Allow a new match after the result.
 
 ### 1.1 Difficulty and fair play

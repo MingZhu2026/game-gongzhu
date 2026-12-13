@@ -46,7 +46,15 @@ function saveMatch(){
 function optionsHTML(i){
   return [0,1,2].map(j=>`<option value="${j}" ${j===i?'selected':''}>${level(j)}</option>`).join('');
 }
-const avatar=i=>`<div class="portrait">${animal(i)}</div>`;
+const emotion=delta=>delta>0?'laugh':delta<0?'cry':'';
+function trickMood(deal,i){
+  const trick=deal.tricks.at(-1);
+  if(!i||trick?.win!==i)return '';
+  const cards=deal.taken[i];
+  const score=cs=>G.tally(cs,deal.shown,m.options.grand).total;
+  return emotion(score(cards)-score(cards.slice(0,-4)));
+}
+const avatar=(i,mood='')=>`<div aria-hidden="true" class="portrait ${mood}">${animal(i,mood)}</div>`;
 function backs(n){
   return `<div class="back">${Array.from({length:n},(_,i)=>`<i style="--i:${i-(n-1)/2};--j:${Math.abs(i-(n-1)/2)}"></i>`).join('')}</div>`;
 }
@@ -71,7 +79,7 @@ function render(fresh=false){
     ${button('rules','<span>'+t('Rules','规则')+'</span>','texted','book',`aria-label="${t('Rules','规则')}"`)}
     ${round('library','history',t('Replays','回放'))}${round('settings','settings',t('Settings','设置'))}</nav>`);
   html('#players',[1,2,3].map(i=>`<div class="seat s${i} ${!setup&&!d.totals&&d.exposures&&d.turn===i?'active':''}">
-    ${backs(d.hand[i].length)}${avatar(i)}<button class="who" data-do="${setup?'settings':'log'}">${who(i)}${setup?'':`<strong>${signed(sc[i])}</strong>`}</button>
+    ${backs(d.hand[i].length)}${avatar(i,last?trickMood(d,i):"")}<button class="who" data-do="${setup?'settings':'log'}">${who(i)}${setup?'':`<strong>${signed(sc[i])}</strong>`}</button>
     ${setup?`<label class="level">${level(options.levels[i])} ${icon('down',14)}<select class="overlay" aria-label="${who(i)}" data-level="${i}">${optionsHTML(options.levels[i])}</select></label>`:chips(i)}</div>`).join(''));
   let middle='',cmd='',tools='';
   const help=button('hint',`<span>${t('Hint','提示')}</span>`,'wide','bulb',`aria-label="${t('Hint','提示')}"`);
@@ -222,7 +230,8 @@ function resultPanel(){
     if(l.black)parts.push((l.sweep?t('Grand Collection','大满贯')+' ':'')+'Q♠ '+signed(l.black));
     if(l.diamond)parts.push('J♦ '+signed(l.diamond));
     if(l.alone)parts.push(t('Single Transformer','单变')+' '+signed(l.alone));
-    return `<div class="breakdown"><div class="row"><strong>${who(i)} ${won.includes(i)?'♛':''}</strong>
+    const mood=won.includes(i)?'laugh':emotion(l.total);
+    return `<div class="breakdown"><div class="row"><strong class="scorer">${i?avatar(i,mood):''}${who(i)} ${won.includes(i)?'♛':''}</strong>
     <b>${signed(d.enter[i])}　${points(l.total)}　→　${points(d.totals[i])}</b></div>
     <div>${l.points.map(c=>token(c,d.shown.includes(c))).join(' ')||t('No scoring cards','没有分牌')}</div>
     <small>${parts.join(' · ')||'0'} ${l.mult>1?' → '+signed(l.sub)+' × '+l.mult:''} = ${signed(l.total)}</small></div>`;

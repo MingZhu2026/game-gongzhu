@@ -12,7 +12,7 @@ const icon=(k,size=20)=>`<svg class="icon" width="${size}" height="${size}" view
   replay:'M4 5v5h5M4 10a8 8 0 1 1 2 8',check:'M4 12l5 5L20 6',
   play:'M7 4l12 8L7 20z',pause:'M8 5v14M16 5v14',save:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4'
 }[k]}"/></svg>`;
-const animal=(id)=>`<svg viewBox="0 0 100 100" class="animal" aria-hidden="true">
+const animal=(id,mood="")=>`<svg viewBox="0 0 100 100" class="animal" aria-hidden="true">
 <g stroke="#37203b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
 ${[
   `<path d="M18 45Q-1 11 8 13Q33 10 39 30L64 30Q72 10 94 15Q99 28 83 46" fill="#ffaaa5"/>
@@ -37,11 +37,12 @@ ${[
   <path fill="#fff9ee" d="M21 44Q4 29 21 24Q20 7 36 12Q47-5 60 11Q77 7 78 23Q98 31 79 46Q71 50 65 42Q49 52 41 42Q29 53 21 44"/>
   <path d="M46 67h8l-4 4Z" fill="#37203b"/>`
 ][id]}
-<g transform="translate(0 ${[0,1,1,7,6][id]})">
+${mood ? reactionFace(id,mood) : `<g transform="translate(0 ${[0,1,1,7,6][id]})">
 ${[32,68].map(x=>`<ellipse cx="${x}" cy="51" rx="3.4" ry="4.8" fill="#30223c"/><circle cx="${x-1}" cy="49" r="1.7" fill="#fff" stroke="none"/>
 <ellipse cx="${x+(x===32?-5:5)}" cy="62" rx="7" ry="3.6" fill="#f65b74" opacity=".48" stroke="none"/>`).join('')}
 </g>
 ${id!==0?'<path d="M44 74q6 6 12 0" fill="none"/>':''}
+`}
 </g></svg>`;
 const bolt='<svg viewBox="0 0 100 100"><path d="M57 6L18 58H45L33 95L82 37H55L66 6Z" stroke="#9f5620" stroke-width="3" fill="#ffbe40"/></svg>';
 const cardArt=c=>c===36?animal(0):c===22?animal(4):c===8?bolt:`<em>${Game.pip(c)}</em>`;
@@ -71,3 +72,21 @@ const scenery=()=>{
   <use href="#edge"/><use href="#edge" transform="translate(1400 0) scale(-1 1)"/>
   </svg>`;
 };
+
+// Keep the portrait's own ears, nose and markings during a reaction.
+function reactionFace(id,mood){
+  const happy=mood==='laugh', ink=id===2?'#fff4d6':'#37203b';
+  const eyes=[32,68].map(x=>`
+    <g transform="translate(${x} ${id===3?57:52})">
+      <ellipse cy="11" rx="9" ry="5" stroke="none" fill="#ff7483" opacity=".72"/>
+      ${happy?'':`<path class="tear" d="M0 2C-2 7-11 17 0 19C11 17 2 7 0 2Z" fill="#58cbff" stroke="#d8fcff" stroke-width="2"/>`}
+      <path d="${happy?'M-7 3Q0-10 7 3':'M-7 -2Q0 6 7 -2'}" stroke="${ink}" stroke-width="5" fill="none"/>
+    </g>`).join('');
+  const mouth=happy?
+    '<path d="M39 73Q50 76 61 73Q51 96 39 73" fill="#581831"/><path d="M46 80Q50 77 54 80Q50 86 46 80" stroke="none" fill="#ff8490"/>':
+    '<path d="M41 81Q50 69 59 81" fill="none" stroke-width="4"/>';
+  const glints=happy?`<g class="glints" fill="#fff4a1" stroke="#ffbd37">
+    <path d="M9 34l4 10 8 3-8 3-4 10-3-10-8-3 8-3Z"/>
+    <path d="M91 27l4 10 8 3-8 3-4 10-3-10-8-3 8-3Z"/></g>`:'';
+  return eyes+mouth+glints;
+}

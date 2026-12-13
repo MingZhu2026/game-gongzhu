@@ -227,6 +227,30 @@ header{background:#17152f}
   .s2{top:17%}
   .intro{top:60%}
 }
+
+.scorer{display:inline-flex;align-items:center;gap:7px}
+.scorer .portrait{width:38px;flex:none;border-width:2px;box-shadow:none}
+.breakdown .row:has(.scorer){flex-wrap:wrap;gap:4px}
+.portrait.laugh{border-color:#ffe67c}
+.portrait.cry{border-color:#9eeaff}
+.portrait:is(.laugh,.cry) .animal{overflow:visible;transform-origin:50% 80%}
+@media(prefers-reduced-motion:no-preference){
+  .laugh .animal{animation:chuckle .38s ease-in-out 3}
+  .cry .animal{animation:sob .34s ease-in-out 3}
+  .glints{animation:twinkle .52s ease-out 2;transform-origin:center}
+  .tear{animation:teardrop .55s ease-in 2}
+}
+@keyframes chuckle{
+  25%{transform:translateY(-13%) rotate(-9deg)}
+  65%{transform:translateY(-3%) rotate(7deg)}
+  85%{transform:scale(1.06,.93)}
+}
+@keyframes sob{
+  30%{transform:rotate(-7deg) translateY(5%)}
+  70%{transform:rotate(6deg) translateY(4%)}
+}
+@keyframes teardrop{0%{transform:translateY(-3px);opacity:.2}40%{opacity:1}100%{transform:translateY(21px);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.9)}50%{transform:scale(1.15)}}
 </style></head>
 <body><div id="sky"></div>
 <div id="app"><header></header><main>
@@ -515,7 +539,7 @@ const icon=(k,size=20)=>`<svg class="icon" width="${size}" height="${size}" view
   replay:'M4 5v5h5M4 10a8 8 0 1 1 2 8',check:'M4 12l5 5L20 6',
   play:'M7 4l12 8L7 20z',pause:'M8 5v14M16 5v14',save:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4'
 }[k]}"/></svg>`;
-const animal=(id)=>`<svg viewBox="0 0 100 100" class="animal" aria-hidden="true">
+const animal=(id,mood="")=>`<svg viewBox="0 0 100 100" class="animal" aria-hidden="true">
 <g stroke="#37203b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
 ${[
   `<path d="M18 45Q-1 11 8 13Q33 10 39 30L64 30Q72 10 94 15Q99 28 83 46" fill="#ffaaa5"/>
@@ -540,11 +564,12 @@ ${[
   <path fill="#fff9ee" d="M21 44Q4 29 21 24Q20 7 36 12Q47-5 60 11Q77 7 78 23Q98 31 79 46Q71 50 65 42Q49 52 41 42Q29 53 21 44"/>
   <path d="M46 67h8l-4 4Z" fill="#37203b"/>`
 ][id]}
-<g transform="translate(0 ${[0,1,1,7,6][id]})">
+${mood ? reactionFace(id,mood) : `<g transform="translate(0 ${[0,1,1,7,6][id]})">
 ${[32,68].map(x=>`<ellipse cx="${x}" cy="51" rx="3.4" ry="4.8" fill="#30223c"/><circle cx="${x-1}" cy="49" r="1.7" fill="#fff" stroke="none"/>
 <ellipse cx="${x+(x===32?-5:5)}" cy="62" rx="7" ry="3.6" fill="#f65b74" opacity=".48" stroke="none"/>`).join('')}
 </g>
 ${id!==0?'<path d="M44 74q6 6 12 0" fill="none"/>':''}
+`}
 </g></svg>`;
 const bolt='<svg viewBox="0 0 100 100"><path d="M57 6L18 58H45L33 95L82 37H55L66 6Z" stroke="#9f5620" stroke-width="3" fill="#ffbe40"/></svg>';
 const cardArt=c=>c===36?animal(0):c===22?animal(4):c===8?bolt:`<em>${Game.pip(c)}</em>`;
@@ -574,6 +599,24 @@ const scenery=()=>{
   <use href="#edge"/><use href="#edge" transform="translate(1400 0) scale(-1 1)"/>
   </svg>`;
 };
+
+// Keep the portrait's own ears, nose and markings during a reaction.
+function reactionFace(id,mood){
+  const happy=mood==='laugh', ink=id===2?'#fff4d6':'#37203b';
+  const eyes=[32,68].map(x=>`
+    <g transform="translate(${x} ${id===3?57:52})">
+      <ellipse cy="11" rx="9" ry="5" stroke="none" fill="#ff7483" opacity=".72"/>
+      ${happy?'':`<path class="tear" d="M0 2C-2 7-11 17 0 19C11 17 2 7 0 2Z" fill="#58cbff" stroke="#d8fcff" stroke-width="2"/>`}
+      <path d="${happy?'M-7 3Q0-10 7 3':'M-7 -2Q0 6 7 -2'}" stroke="${ink}" stroke-width="5" fill="none"/>
+    </g>`).join('');
+  const mouth=happy?
+    '<path d="M39 73Q50 76 61 73Q51 96 39 73" fill="#581831"/><path d="M46 80Q50 77 54 80Q50 86 46 80" stroke="none" fill="#ff8490"/>':
+    '<path d="M41 81Q50 69 59 81" fill="none" stroke-width="4"/>';
+  const glints=happy?`<g class="glints" fill="#fff4a1" stroke="#ffbd37">
+    <path d="M9 34l4 10 8 3-8 3-4 10-3-10-8-3 8-3Z"/>
+    <path d="M91 27l4 10 8 3-8 3-4 10-3-10-8-3 8-3Z"/></g>`:'';
+  return eyes+mouth+glints;
+}
 
 'use strict';
 const $=q=>document.querySelector(q),G=Game,dlg=$('dialog'),html=(q,v)=>$(q).innerHTML=v;
@@ -623,7 +666,15 @@ function saveMatch(){
 function optionsHTML(i){
   return [0,1,2].map(j=>`<option value="${j}" ${j===i?'selected':''}>${level(j)}</option>`).join('');
 }
-const avatar=i=>`<div class="portrait">${animal(i)}</div>`;
+const emotion=delta=>delta>0?'laugh':delta<0?'cry':'';
+function trickMood(deal,i){
+  const trick=deal.tricks.at(-1);
+  if(!i||trick?.win!==i)return '';
+  const cards=deal.taken[i];
+  const score=cs=>G.tally(cs,deal.shown,m.options.grand).total;
+  return emotion(score(cards)-score(cards.slice(0,-4)));
+}
+const avatar=(i,mood='')=>`<div aria-hidden="true" class="portrait ${mood}">${animal(i,mood)}</div>`;
 function backs(n){
   return `<div class="back">${Array.from({length:n},(_,i)=>`<i style="--i:${i-(n-1)/2};--j:${Math.abs(i-(n-1)/2)}"></i>`).join('')}</div>`;
 }
@@ -648,7 +699,7 @@ function render(fresh=false){
     ${button('rules','<span>'+t('Rules','规则')+'</span>','texted','book',`aria-label="${t('Rules','规则')}"`)}
     ${round('library','history',t('Replays','回放'))}${round('settings','settings',t('Settings','设置'))}</nav>`);
   html('#players',[1,2,3].map(i=>`<div class="seat s${i} ${!setup&&!d.totals&&d.exposures&&d.turn===i?'active':''}">
-    ${backs(d.hand[i].length)}${avatar(i)}<button class="who" data-do="${setup?'settings':'log'}">${who(i)}${setup?'':`<strong>${signed(sc[i])}</strong>`}</button>
+    ${backs(d.hand[i].length)}${avatar(i,last?trickMood(d,i):"")}<button class="who" data-do="${setup?'settings':'log'}">${who(i)}${setup?'':`<strong>${signed(sc[i])}</strong>`}</button>
     ${setup?`<label class="level">${level(options.levels[i])} ${icon('down',14)}<select class="overlay" aria-label="${who(i)}" data-level="${i}">${optionsHTML(options.levels[i])}</select></label>`:chips(i)}</div>`).join(''));
   let middle='',cmd='',tools='';
   const help=button('hint',`<span>${t('Hint','提示')}</span>`,'wide','bulb',`aria-label="${t('Hint','提示')}"`);
@@ -799,7 +850,8 @@ function resultPanel(){
     if(l.black)parts.push((l.sweep?t('Grand Collection','大满贯')+' ':'')+'Q♠ '+signed(l.black));
     if(l.diamond)parts.push('J♦ '+signed(l.diamond));
     if(l.alone)parts.push(t('Single Transformer','单变')+' '+signed(l.alone));
-    return `<div class="breakdown"><div class="row"><strong>${who(i)} ${won.includes(i)?'♛':''}</strong>
+    const mood=won.includes(i)?'laugh':emotion(l.total);
+    return `<div class="breakdown"><div class="row"><strong class="scorer">${i?avatar(i,mood):''}${who(i)} ${won.includes(i)?'♛':''}</strong>
     <b>${signed(d.enter[i])}　${points(l.total)}　→　${points(d.totals[i])}</b></div>
     <div>${l.points.map(c=>token(c,d.shown.includes(c))).join(' ')||t('No scoring cards','没有分牌')}</div>
     <small>${parts.join(' · ')||'0'} ${l.mult>1?' → '+signed(l.sub)+' × '+l.mult:''} = ${signed(l.total)}</small></div>`;

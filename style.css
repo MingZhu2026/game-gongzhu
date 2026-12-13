@@ -224,3 +224,27 @@ header{background:#17152f}
   .s2{top:17%}
   .intro{top:60%}
 }
+
+.scorer{display:inline-flex;align-items:center;gap:7px}
+.scorer .portrait{width:38px;flex:none;border-width:2px;box-shadow:none}
+.breakdown .row:has(.scorer){flex-wrap:wrap;gap:4px}
+.portrait.laugh{border-color:#ffe67c}
+.portrait.cry{border-color:#9eeaff}
+.portrait:is(.laugh,.cry) .animal{overflow:visible;transform-origin:50% 80%}
+@media(prefers-reduced-motion:no-preference){
+  .laugh .animal{animation:chuckle .38s ease-in-out 3}
+  .cry .animal{animation:sob .34s ease-in-out 3}
+  .glints{animation:twinkle .52s ease-out 2;transform-origin:center}
+  .tear{animation:teardrop .55s ease-in 2}
+}
+@keyframes chuckle{
+  25%{transform:translateY(-13%) rotate(-9deg)}
+  65%{transform:translateY(-3%) rotate(7deg)}
+  85%{transform:scale(1.06,.93)}
+}
+@keyframes sob{
+  30%{transform:rotate(-7deg) translateY(5%)}
+  70%{transform:rotate(6deg) translateY(4%)}
+}
+@keyframes teardrop{0%{transform:translateY(-3px);opacity:.2}40%{opacity:1}100%{transform:translateY(21px);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.9)}50%{transform:scale(1.15)}}
